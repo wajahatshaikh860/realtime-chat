@@ -1,0 +1,11 @@
+<%- include("layout", { title: "Login", body: `
+<div class="row justify-content-center mt-5">
+  <div class="col-md-4">
+    <h3 class="text-center mb-3">Login</h3>
+    <form action="/login" method="POST">
+      <input type="email" name="email" class="form-control mb-2" placeholder="Enter Email" required>
+      <button class="btn btn-primary w-100">Login</button>
+    </form>
+  </div>
+</div>
+` }) %>

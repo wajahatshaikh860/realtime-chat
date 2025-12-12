@@ -1,0 +1,71 @@
+<%- include("layout", {
+  title: "Chat",
+  body: `
+    <h3>Welcome: ${user.email}</h3>
+
+    <h6 class="text-success">Online Users:</h6>
+    <ul id="online-users"></ul>
+
+    <hr>
+
+    <ul id="messages" class="list-group">
+        ${messages.map(m => `<li class="list-group-item"><strong>${m.senderEmail}</strong>: ${m.text}</li>`).join("")}
+    </ul>
+
+    <p id="typing" class="text-muted"></p>
+
+    <form id="chatForm" class="mt-3">
+      <input id="message" class="form-control" autocomplete="off" placeholder="Type a message...">
+      <button class="btn btn-primary mt-2">Send</button>
+    </form>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const email = "${user.email}";
+      const userId = "${user._id}";
+
+      socket.emit("join", { email });
+
+      const msgList = document.getElementById("messages");
+      const form = document.getElementById("chatForm");
+      const input = document.getElementById("message");
+
+      // SEND MESSAGE
+      form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          socket.emit("chat message", { userId, email, message: input.value });
+          input.value = "";
+      });
+
+      // RECEIVE MESSAGE
+      socket.on("chat message", (m) => {
+          const li = document.createElement("li");
+          li.className = "list-group-item";
+          li.innerHTML = "<strong>" + m.senderEmail + "</strong>: " + m.text;
+          msgList.appendChild(li);
+      });
+
+      // TYPING
+      input.addEventListener("input", () => {
+        socket.emit("typing", email);
+      });
+
+      socket.on("typing", (user) => {
+        document.getElementById("typing").innerText = user + " is typing...";
+        setTimeout(() => { document.getElementById("typing").innerText = ""; }, 1500);
+      });
+
+      // ONLINE USERS
+      socket.on("online-users", (users) => {
+        const list = document.getElementById("online-users");
+        list.innerHTML = "";
+        users.forEach(u => {
+          const li = document.createElement("li");
+          li.textContent = u;
+          list.appendChild(li);
+        });
+      });
+    </script>
+  `
+}) %>
